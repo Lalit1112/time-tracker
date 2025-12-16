@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "timegenie"
+version = "1.0.0"
+description = "Track your deep vs shallow work time"
+authors = [{name = "TimeGenie Team", email = "info@timegenie.dev"}]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.0.0",
+    "flask>=2.0.0",
+]
+
+[project.scripts]
+timegenie = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]

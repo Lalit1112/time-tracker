@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeGenie - Track Your Deep vs Shallow Work</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>⏰ TimeGenie</h1>
+        <p>Track your deep vs shallow work time</p>
+    </header>
+
+    <main>
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+            <div class="card">
+                <h3>Today</h3>
+                <div class="metric">
+                    <span class="value" id="today-total">0.0h</span>
+                    <div class="breakdown">
+                        <span class="deep">Deep: <span id="today-deep">0.0h</span></span>
+                        <span class="shallow">Shallow: <span id="today-shallow">0.0h</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>This Week</h3>
+                <div class="metric">
+                    <span class="value" id="week-total">0.0h</span>
+                    <div class="breakdown">
+                        <span class="deep">Deep: <span id="week-deep">0.0h</span></span>
+                        <span class="shallow">Shallow: <span id="week-shallow">0.0h</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>This Month</h3>
+                <div class="metric">
+                    <span class="value" id="month-total">0.0h</span>
+                    <div class="breakdown">
+                        <span class="deep">Deep: <span id="month-deep">0.0h</span></span>
+                        <span class="shallow">Shallow: <span id="month-shallow">0.0h</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card goal-card">
+                <h3>Current Goal</h3>
+                <div class="metric">
+                    <div class="goal-info" id="goal-info">
+                        <span id="goal-text">No goal set</span>
+                        <div class="progress-bar" id="goal-progress" style="display: none;">
+                            <div class="progress-fill" id="progress-fill"></div>
+                            <span class="progress-text" id="progress-text">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chart Controls -->
+        <section class="chart-controls">
+            <div class="control-group">
+                <label for="view-select">View:</label>
+                <select id="view-select">
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="tags">By Tag</option>
+                </select>
+            </div>
+            
+            <div class="control-group" id="date-range" style="display: none;">
+                <label for="start-date">From:</label>
+                <input type="date" id="start-date">
+                <label for="end-date">To:</label>
+                <input type="date" id="end-date">
+                <button id="update-charts">Update</button>
+            </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="charts">
+            <div class="chart-container">
+                <h3 id="chart-title">Weekly Deep vs Shallow Work</h3>
+                <div id="main-chart" class="chart"></div>
+            </div>
+            
+            <div class="secondary-charts">
+                <div class="chart-container">
+                    <h4>Tag Distribution</h4>
+                    <div id="tag-chart" class="chart"></div>
+                </div>
+                
+                <div class="chart-container">
+                    <h4>Deep Work Trend</h4>
+                    <div id="trend-chart" class="chart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Today's Tasks -->
+        <section class="today-tasks">
+            <h3>Today's Tasks</h3>
+            <div id="tasks-list">
+                <p>Loading tasks...</p>
+            </div>
+            
+            <button id="add-task-btn" class="primary-btn">Add Task</button>
+        </section>
+    </main>
+
+    <!-- Add Task Modal -->
+    <div id="add-task-modal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Task</h3>
+            <form id="add-task-form">
+                <div class="form-group">
+                    <label for="task-description">Description:</label>
+                    <input type="text" id="task-description" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-tag">Tag:</label>
+                    <input type="text" id="task-tag" required placeholder="e.g., coding, meetings, admin">
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-hours">Hours:</label>
+                    <input type="number" id="task-hours" step="0.5" min="0.5" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-type">Work Type:</label>
+                    <select id="task-type" required>
+                        <option value="deep">Deep Work</option>
+                        <option value="shallow">Shallow Work</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="task-date">Date:</label>
+                    <input type="date" id="task-date">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">Add Task</button>
+                    <button type="button" id="cancel-add-task" class="secondary-btn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goal-modal" class="modal">
+        <div class="modal-content">
+            <h3>Set Goal</h3>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label for="goal-hours">Target Deep Work Hours:</label>
+                    <input type="number" id="goal-hours" step="1" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="goal-period">Period:</label>
+                    <select id="goal-period" required>
+                        <option value="week">Per Week</option>
+                        <option value="month">Per Month</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">Set Goal</button>
+                    <button type="button" id="cancel-goal" class="secondary-btn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <button id="set-goal-btn" class="secondary-btn">Set Goal</button>
+        <div class="shortcuts">
+            <span>Shortcuts:</span>
+            <kbd>A</kbd> Add Task
+            <kbd>G</kbd> Set Goal
+            <kbd>1-4</kbd> Switch Views
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>
